@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arcade Hub - Đào Vàng, Xếp Gạch & Giải Não</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-grad: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+      --card: rgba(30, 41, 59, 0.85);
+      --card-border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 16px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    body.lite-mode {
+      --bg-grad: #0f172a;
+      --card: #1e293b;
+      --shadow: none;
+    }
+
+    body.lite-mode *,
+    body.lite-mode *::before,
+    body.lite-mode *::after {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      transition: none !important;
+      animation: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      color: inherit;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    /* Home Menu */
+    .hero {
+      text-align: center;
+      margin: 12px 0 26px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+
+    .game-icon {
+      font-size: 2.5rem;
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .game-card h2 {
+      font-size: 1.25rem;
+    }
+
+    .game-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      padding-top: 6px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #2563eb);
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Game Views */
+    .game-view {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .game-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    /* Fullscreen fallback */
+    .is-pseudo-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 90 !important;
+      border-radius: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      overflow-y: auto !important;
+      background: #0f172a !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    /* Gold Miner */
+    #gmCanvasWrap {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--card-border);
+      background: #1e293b;
+    }
+
+    #gmCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      touch-action: manipulation;
+    }
+
+    .gm-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
+    /* Tetris */
+    .tetris-layout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .tetris-board-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #tetrisCanvas {
+      display: block;
+      background: #0b1120;
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      max-width: 100%;
+    }
+
+    .tetris-pad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .pad-btn {
+      padding: 12px 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--card-border);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .pad-btn:active {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    .tetris-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 170px;
+    }
+
+    .side-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    #nextCanvas {
+      margin: 8px auto 0;
+      display: block;
+      background: #0b1120;
+      border-radius: 8px;
+    }
+
+    /* Brain Out */
+    .brain-stage {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      background: #0b1120;
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .is-pseudo-fullscreen .brain-stage {
+      flex: 1;
+      min-height: 55vh;
+    }
+
+    .brain-question {
+      font-size: clamp(1.1rem, 2.8vw, 1.4rem);
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.4;
+      max-width: 680px;
+    }
+
+    .brain-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .choice-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .choice-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--primary);
+    }
+
+    .brain-arena {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      height: 220px;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px dashed var(--card-border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .draggable-item {
+      position: absolute;
+      font-size: 3rem;
+      cursor: grab;
+      touch-action: none;
+      z-index: 5;
+      padding: 6px;
+      line-height: 1;
+    }
+
+    .draggable-item:active {
+      cursor: grabbing;
+    }
+
+    .hidden-target {
+      font-size: 2.8rem;
+      cursor: pointer;
+      padding: 8px;
+      line-height: 1;
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      max-width: 420px;
+      width: 100%;
+    }
+
+    .emoji-cell {
+      font-size: 2rem;
+      padding: 10px 0;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+    }
+
+    .brain-feedback {
+      font-size: 0.98rem;
+      font-weight: 600;
+      min-height: 24px;
+      text-align: center;
+    }
+
+    .brain-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--card-border);
+    }
+
+    .setting-info h4 {
+      font-size: 0.98rem;
+      margin-bottom: 3px;
+    }
+
+    .setting-info p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #475569;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--success);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .lang-select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 18px 16px 22px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--card-border);
+      line-height: 1.7;
+    }
+
+    footer .author-line {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    footer .support-line {
+      margin-top: 2px;
+      color: #e2e8f0;
+    }
+
+    footer .yt-line a {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" id="brandHome">
+      <span class="brand-badge">🎮</span>
+      <span>Arcade Hub</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn hidden" id="btnBackHome" type="button">
+        <span>←</span>
+        <span data-i18n="menu">Menu</span>
+      </button>
+      <button class="icon-btn" id="btnSoundToggle" type="button">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel" data-i18n="soundOn">Âm thanh</span>
+      </button>
+      <button class="icon-btn" id="btnOpenSettings" type="button">
+        <span>⚙️</span>
+        <span data-i18n="settings">Cài đặt</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME VIEW -->
+    <section id="homeView">
+      <div class="hero">
+        <h1 data-i18n="heroTitle">Chọn trò chơi yêu thích của bạn</h1>
+        <p data-i18n="heroSub">Nhẹ mượt, hỗ trợ âm thanh hiệu ứng và chế độ không giới hạn thời gian.</p>
+      </div>
+
+      <div class="game-grid">
+        <article class="game-card" id="cardGold" onclick="openGame('gold')">
+          <div class="game-icon">⛏️</div>
+          <h2 data-i18n="goldTitle">Đào Vàng</h2>
+          <p data-i18n="goldDesc">Kéo vàng, kim cương và túi bí ẩn qua từng màn chơi kịch tính.</p>
+          <div class="card-meta">
+            <span data-i18n="highScore">Kỷ lục</span>
+            <strong id="homeGoldBest">0</strong>
+          </div>
+          <button class="btn-primary" type="button" onclick="event.stopPropagation(); openGame('gold');" data-i18n="playNow">Chơi ngay</button>
+        </article>
+
+        <article class="game-card" id="cardTetris" onclick="openGame('tetris')">
+          <div class="game-icon">🧱</div>
+          <h2 data-i18n="tetrisTitle">Xếp Gạch</h2>
+          <p data-i18n="tetrisDesc">Xếp 7 khối gạch cổ điển, ghi điểm cao nhất có thể.</p>
+          <div class="card-meta">
+            <span data-i18n="highScore">Kỷ lục</span>
+            <strong id="homeTetrisBest">0</strong>
+          </div>
+          <button class="btn-primary" type="button" onclick="event.stopPropagation(); openGame('tetris');" data-i18n="playNow">Chơi ngay</button>
+        </article>
+
+        <article class="game-card" id="cardBrain" onclick="openGame('brain')">
+          <div class="game-icon">🧠</div>
+          <h2 data-i18n="brainTitle">Giải Não (Brain Out)</h2>
+          <p data-i18n="brainDesc">Đố mẹo tương tác vui nhộn, có vô hạn màn chơi.</p>
+          <div class="card-meta">
+            <span data-i18n="solvedCount">Đã giải</span>
+            <strong id="homeBrainSolved">0</strong>
+          </div>
+          <button class="btn-primary" type="button" onclick="event.stopPropagation(); openGame('brain');" data-i18n="playNow">Chơi ngay</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- GOLD MINER VIEW -->
+    <section id="goldView" class="game-view hidden">
+      <div class="game-topbar">
+        <div class="hud-group">
+          <div class="hud-pill"><span data-i18n="level">Màn</span>: <span id="gmLevel">1</span></div>
+          <div class="hud-pill"><span data-i18n="score">Điểm</span>: <span id="gmScore">0</span> / <span id="gmTarget">500</span></div>
+          <div class="hud-pill"><span data-i18n="time">Thời gian</span>: <span id="gmTime">60</span></div>
+        </div>
+        <div class="hud-group">
+          <button class="btn-secondary hidden" id="gmNextBtn" type="button" data-i18n="nextLevel">Màn mới →</button>
+          <button class="btn-secondary" id="gmRestartBtn" type="button" data-i18n="restart">Chơi lại</button>
+          <button class="btn-secondary" id="gmBtnFullscreen" type="button">
+            <span id="gmFsIcon">⛶</span> <span id="gmFsText" data-i18n="fullscreen">Toàn màn hình</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gmCanvasWrap">
+        <canvas id="gmCanvas" width="800" height="500"></canvas>
+      </div>
+      <p class="gm-hint" data-i18n="gmHint">Chạm màn hình, nhấn chuột hoặc phím Space / ↓ để thả móc câu.</p>
+    </section>
+
+    <!-- TETRIS VIEW -->
+    <section id="tetrisView" class="game-view hidden">
+      <div class="game-topbar">
+        <div class="hud-group">
+          <div class="hud-pill"><span data-i18n="score">Điểm</span>: <span id="tScore">0</span></div>
+          <div class="hud-pill"><span data-i18n="highScore">Kỷ lục</span>: <span id="tBest">0</span></div>
+          <div class="hud-pill"><span data-i18n="lines">Hàng</span>: <span id="tLines">0</span></div>
+        </div>
+        <div class="hud-group">
+          <button class="btn-secondary" id="tPauseBtn" type="button" data-i18n="pause">Tạm dừng</button>
+          <button class="btn-secondary" id="tRestartBtn" type="button" data-i18n="restart">Chơi lại</button>
+        </div>
+      </div>
+
+      <div class="tetris-layout">
+        <div class="tetris-board-col">
+          <canvas id="tetrisCanvas" width="240" height="480"></canvas>
+          <div class="tetris-pad">
+            <button class="pad-btn" id="padLeft" type="button" aria-label="Left">◀</button>
+            <button class="pad-btn" id="padRotate" type="button" aria-label="Rotate">↻</button>
+            <button class="pad-btn" id="padDown" type="button" aria-label="Down">▼</button>
+            <button class="pad-btn" id="padRight" type="button" aria-label="Right">▶</button>
+            <button class="pad-btn" id="padDrop" type="button" aria-label="Hard Drop">⬇</button>
+          </div>
+        </div>
+
+        <div class="tetris-side">
+          <div class="side-box">
+            <div data-i18n="nextPiece">Khối tiếp theo</div>
+            <canvas id="nextCanvas" width="100" height="100"></canvas>
+          </div>
+          <div class="side-box">
+            <div id="tStatus" data-i18n="playing">Đang chơi</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRAIN OUT VIEW -->
+    <section id="brainView" class="game-view hidden">
+      <div class="game-topbar">
+        <div class="hud-group">
+          <div class="hud-pill"><span data-i18n="level">Màn</span>: <span id="bLevel">1</span></div>
+          <div class="hud-pill"><span data-i18n="solvedCount">Đã giải</span>: <span id="bSolved">0</span></div>
+        </div>
+        <div class="hud-group">
+          <button class="btn-secondary" id="bHintBtn" type="button" data-i18n="hint">💡 Gợi ý</button>
+          <button class="btn-secondary" id="bNextBtn" type="button" data-i18n="nextLevel">Màn mới →</button>
+          <button class="btn-secondary" id="btnBrainFullscreen" type="button">
+            <span id="bFsIcon">⛶</span> <span id="bFsText" data-i18n="fullscreen">Toàn màn hình</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="brain-stage" id="brainStage">
+        <div class="brain-question" id="bQuestion"></div>
+        <div id="bContent" style="width:100%;display:flex;justify-content:center;"></div>
+        <div class="brain-feedback" id="bFeedback"></div>
+      </div>
+
+      <div class="brain-controls">
+        <button class="btn-secondary" id="bResetLevelBtn" type="button" data-i18n="restart">Chơi lại</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="settings">Cài đặt</h3>
+        <button class="icon-btn" id="btnCloseSettings" type="button">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <h4 data-i18n="liteTitle">Chế độ nhẹ máy</h4>
+          <p data-i18n="liteDesc">Tắt hiệu ứng mờ, đổ bóng và hoạt ảnh nặng.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleLite" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <h4 data-i18n="unlimitedTitle">Không giới hạn thời gian</h4>
+          <p data-i18n="unlimitedDesc">Dừng đếm ngược trong Đào Vàng, tự do chuyển màn.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleUnlimited" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <h4 data-i18n="soundSettingTitle">Âm thanh hiệu ứng</h4>
+          <p data-i18n="soundSettingDesc">Bật hoặc tắt tiếng bấm và âm thanh game.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleSoundModal" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Bilingual Language Setting (strictly VI/EN) -->
+      <div class="setting-row">
+        <div class="setting-info">
+          <h4>Ngôn ngữ / Language</h4>
+          <p>Chọn ngôn ngữ hiển thị / Choose display language</p>
+        </div>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="author-line">Created by Từ Vĩ Phát</div>
+    <div class="support-line">Ủng hộ Admin web này bằng cách đăng kí kênh ❤️</div>
+    <div class="yt-line">Link kênh youtube: <a href="https://bit.ly/tuviphat" target="_blank" rel="noopener noreferrer">bit.ly/tuviphat</a></div>
+  </footer>
+
+  <script>
+    // ---------- SAFE STORAGE ----------
+    function loadStore(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val === null ? fallback : JSON.parse(val);
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function saveStore(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    // ---------- I18N ----------
+    const I18N = {
+      vi: {
+        menu: "Menu",
+        soundOn: "Âm thanh",
+        soundOff: "Đã tắt",
+        settings: "Cài đặt",
+        heroTitle: "Chọn trò chơi yêu thích của bạn",
+        heroSub: "Nhẹ mượt, hỗ trợ âm thanh hiệu ứng và chế độ không giới hạn thời gian.",
+        goldTitle: "Đào Vàng",
+        goldDesc: "Kéo vàng, kim cương và túi bí ẩn qua từng màn chơi kịch tính.",
+        tetrisTitle: "Xếp Gạch",
+        tetrisDesc: "Xếp 7 khối gạch cổ điển, ghi điểm cao nhất có thể.",
+        brainTitle: "Giải Não (Brain Out)",
+        brainDesc: "Đố mẹo tương tác vui nhộn, có vô hạn màn chơi.",
+        highScore: "Kỷ lục",
+        solvedCount: "Đã giải",
+        playNow: "Chơi ngay",
+        level: "Màn",
+        score: "Điểm",
+        time: "Thời gian",
+        nextLevel: "Màn mới →",
+        restart: "Chơi lại",
+        fullscreen: "Toàn màn hình",
+        exitFullscreen: "Thoát toàn màn hình",
+        gmHint: "Chạm màn hình, nhấn chuột hoặc phím Space / ↓ để thả móc câu.",
+        lines: "Hàng",
+        pause: "Tạm dừng",
+        resume: "Tiếp tục",
+        nextPiece: "Khối tiếp theo",
+        playing: "Đang chơi",
+        paused: "Đang tạm dừng",
+        gameOver: "Thua rồi! Bấm Chơi lại",
+        hint: "💡 Gợi ý",
+        liteTitle: "Chế độ nhẹ máy",
+        liteDesc: "Tắt hiệu ứng mờ, đổ bóng và hoạt ảnh nặng.",
+        unlimitedTitle: "Không giới hạn thời gian",
+        unlimitedDesc: "Dừng đếm ngược trong Đào Vàng, tự do chuyển màn.",
+        soundSettingTitle: "Âm thanh hiệu ứng",
+        soundSettingDesc: "Bật hoặc tắt tiếng bấm và âm thanh game.",
+        correct: "Chính xác! 🎉",
+        wrong: "Chưa đúng, thử lại nhé!"
+      },
+      en: {
+        menu: "Menu",
+        soundOn: "Sound",
+        soundOff: "Muted",
+        settings: "Settings",
+        heroTitle: "Choose your favorite game",
+        heroSub: "Lightweight, with sound effects and unlimited time mode.",
+        goldTitle: "Gold Miner",
+        goldDesc: "Hook gold, diamonds, and mystery bags across exciting stages.",
+        tetrisTitle: "Tetris",
+        tetrisDesc: "Stack the 7 classic blocks and chase your highest score.",
+        brainTitle: "Brain Out",
+        brainDesc: "Fun interactive brain teasers with endless levels.",
+        highScore: "Best",
+        solvedCount: "Solved",
+        playNow: "Play Now",
+        level: "Level",
+        score: "Score",
+        time: "Time",
+        nextLevel: "Next →",
+        restart: "Restart",
+        fullscreen: "Fullscreen",
+        exitFullscreen: "Exit Fullscreen",
+        gmHint: "Tap, click, or press Space / ↓ to launch the hook.",
+        lines: "Lines",
+        pause: "Pause",
+        resume: "Resume",
+        nextPiece: "Next Piece",
+        playing: "Playing",
+        paused: "Paused",
+        gameOver: "Game Over! Tap Restart",
+        hint: "💡 Hint",
+        liteTitle: "Lite Mode",
+        liteDesc: "Disables blur, shadows, and heavy animations.",
+        unlimitedTitle: "Unlimited Time",
+        unlimitedDesc: "Stops the countdown in Gold Miner; advance freely.",
+        soundSettingTitle: "Sound Effects",
+        soundSettingDesc: "Toggle button and gameplay sound effects.",
+        correct: "Correct! 🎉",
+        wrong: "Not quite, try again!"
+      },
+      zh: {
+        menu: "菜单",
+        soundOn: "音效",
+        soundOff: "静音",
+        settings: "设置",
+        heroTitle: "选择你喜欢的游戏",
+        heroSub: "轻量流畅，支持音效和无限时间模式。",
+        goldTitle: "黄金矿工",
+        goldDesc: "抓取黄金、钻石和神秘袋，挑战更多关卡。",
+        tetrisTitle: "俄罗斯方块",
+        tetrisDesc: "堆叠经典7种方块，冲击最高分。",
+        brainTitle: "脑洞大开 (Brain Out)",
+        brainDesc: "趣味互动脑筋急转弯，无限关卡。",
+        highScore: "最高分",
+        solvedCount: "已通关",
+        playNow: "立即开始",
+        level: "关卡",
+        score: "得分",
+        time: "时间",
+        nextLevel: "下一关 →",
+        restart: "重玩",
+        fullscreen: "全屏",
+        exitFullscreen: "退出全屏",
+        gmHint: "点击屏幕、鼠标或按空格 / ↓ 键发射钩子。",
+        lines: "消行",
+        pause: "暂停",
+        resume: "继续",
+        nextPiece: "下一个",
+        playing: "游戏中",
+        paused: "已暂停",
+        gameOver: "游戏结束！点击重玩",
+        hint: "💡 提示",
+        liteTitle: "省电轻量模式",
+        liteDesc: "关闭模糊、阴影和复杂动画。",
+        unlimitedTitle: "无限时间模式",
+        unlimitedDesc: "停止黄金矿工倒计时，自由切换关卡。",
+        soundSettingTitle: "游戏音效",
+        soundSettingDesc: "开启或关闭按钮与游戏音效。",
+        correct: "回答正确！🎉",
+        wrong: "不太对，再试一次！"
+      }
+    };
+
+    // ---------- CORE STATE ----------
+    let activeGame = "home";
+    let soundEnabled = loadStore("ah_sound", true);
+    let liteMode = loadStore("ah_lite", false);
+    let unlimitedTime = loadStore("ah_unlimited", false);
+    let currentLang = loadStore("ah_lang", "vi");
+    let goldBest = loadStore("ah_gold_best", 0);
+    let tetrisBest = loadStore("ah_tetris_best", 0);
+    let brainSolved = loadStore("ah_brain_solved", 0);
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key;
+    }
+
+    // ---------- WEB AUDIO API ----------
+    let audioCtx = null;
+    function sfx(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === "click") {
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.05);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === "score") {
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === "win") {
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.08);
+          osc.frequency.setValueAtTime(784, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === "fail") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        }
+      } catch (e) {}
+    }
+
+    // ---------- SAFE DOM HELPERS ----------
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function bindClick(id, handler) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", handler);
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key && I18N[currentLang] && I18N[currentLang][key] !== undefined) {
+          el.textContent = I18N[currentLang][key];
+        }
+      });
+      setText("soundIcon", soundEnabled ? "🔊" : "🔇");
+      setText("soundLabel", soundEnabled ? t("soundOn") : t("soundOff"));
+      setText("homeGoldBest", String(goldBest));
+      setText("homeTetrisBest", String(tetrisBest));
+      setText("homeBrainSolved", String(brainSolved));
+      const langSelect = document.getElementById("langSelect");
+      if (langSelect) langSelect.value = currentLang;
+      updateFullscreenLabels();
+      if (activeGame === "gold") updateGoldHud();
+      if (activeGame === "tetris") updateTetrisStatus();
+      if (activeGame === "brain") renderBrainLevel();
+    }
+
+    function applySettings() {
+      document.body.classList.toggle("lite-mode", liteMode);
+      const tLite = document.getElementById("toggleLite");
+      const tUnlim = document.getElementById("toggleUnlimited");
+      const tSound = document.getElementById("toggleSoundModal");
+      if (tLite) tLite.checked = liteMode;
+      if (tUnlim) tUnlim.checked = unlimitedTime;
+      if (tSound) tSound.checked = soundEnabled;
+      const gmNext = document.getElementById("gmNextBtn");
+      if (gmNext) gmNext.classList.toggle("hidden", !unlimitedTime);
+      setText("soundIcon", soundEnabled ? "🔊" : "🔇");
+      setText("soundLabel", soundEnabled ? t("soundOn") : t("soundOff"));
+      if (activeGame === "gold") updateGoldHud();
+    }
+
+    // ---------- NAVIGATION ----------
+    function openGame(game) {
+      sfx("click");
+      activeGame = game;
+      stopGoldLoop();
+      stopTetrisLoop();
+      exitAnyFullscreen();
+
+      document.getElementById("homeView").classList.toggle("hidden", game !== "home");
+      document.getElementById("goldView").classList.toggle("hidden", game !== "gold");
+      document.getElementById("tetrisView").classList.toggle("hidden", game !== "tetris");
+      document.getElementById("brainView").classList.toggle("hidden", game !== "brain");
+      document.getElementById("btnBackHome").classList.toggle("hidden", game === "home");
+
+      if (game === "gold") startGoldGame();
+      if (game === "tetris") startTetrisGame();
+      if (game === "brain") renderBrainLevel();
+      if (game === "home") applyTranslations();
+    }
+    window.openGame = openGame;
+
+    function goHome() {
+      openGame("home");
+    }
+
+    function openSettingsModal() {
+      sfx("click");
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      sfx("click");
+      document.getElementById("settingsModal").classList.add("hidden");
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      saveStore("ah_sound", soundEnabled);
+      applySettings();
+      if (soundEnabled) sfx("click");
+    }
+
+    function toggleLiteMode(val) {
+      liteMode = val;
+      saveStore("ah_lite", liteMode);
+      applySettings();
+      sfx("click");
+    }
+
+    function toggleUnlimitedTime(val) {
+      unlimitedTime = val;
+      saveStore("ah_unlimited", unlimitedTime);
+      applySettings();
+      sfx("click");
+    }
+
+    // ---------- FULLSCREEN HELPER ----------
+    function toggleFullscreen(elId) {
+      sfx("click");
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const isNativeFs = document.fullscreenElement === el || document.webkitFullscreenElement === el;
+      const isPseudoFs = el.classList.contains("is-pseudo-fullscreen");
+
+      if (isNativeFs) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else if (isPseudoFs) {
+        el.classList.remove("is-pseudo-fullscreen");
+      } else {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(el)).catch(() => {
+            el.classList.add("is-pseudo-fullscreen");
+            updateFullscreenLabels();
+          });
+        } else {
+          el.classList.add("is-pseudo-fullscreen");
+        }
+      }
+      updateFullscreenLabels();
+    }
+
+    function exitAnyFullscreen() {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      document.querySelectorAll(".is-pseudo-fullscreen").forEach((el) => {
+        el.classList.remove("is-pseudo-fullscreen");
+      });
+      updateFullscreenLabels();
+    }
+
+    function updateFullscreenLabels() {
+      const gmEl = document.getElementById("goldView");
+      const bEl = document.getElementById("brainView");
+      const gmFs = gmEl && (document.fullscreenElement === gmEl || gmEl.classList.contains("is-pseudo-fullscreen"));
+      const bFs = bEl && (document.fullscreenElement === bEl || bEl.classList.contains("is-pseudo-fullscreen"));
+      setText("gmFsIcon", gmFs ? "✕" : "⛶");
+      setText("gmFsText", gmFs ? t("exitFullscreen") : t("fullscreen"));
+      setText("bFsIcon", bFs ? "✕" : "⛶");
+      setText("bFsText", bFs ? t("exitFullscreen") : t("fullscreen"));
+    }
+
+    document.addEventListener("fullscreenchange", updateFullscreenLabels);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".is-pseudo-fullscreen").forEach((el) => el.classList.remove("is-pseudo-fullscreen"));
+        updateFullscreenLabels();
+      }
+    });
+
+    // ---------- GOLD MINER ----------
+    const gmCanvas = document.getElementById("gmCanvas");
+    const gmCtx = gmCanvas.getContext("2d");
+    let gmTimer = null;
+    let gmRaf = null;
+    let gmState = {
+      level: 1,
+      score: 0,
+      target: 500,
+      time: 60,
+      angle: 0,
+      dir: 1,
+      length: 50,
+      status: "swing", // swing | extend | retract
+      caught: null,
+      items: []
+    };
+
+    function generateGoldItems(level) {
+      const items = [];
+      const count = 8 + Math.min(level, 6);
+      for (let i = 0; i < count; i++) {
+        const roll = Math.random();
+        let type = "gold", r = 20, value = 120, weight = 1.6;
+        if (roll < 0.16) { type = "diamond"; r = 13; value = 350; weight = 0.8; }
+        else if (roll < 0.36) { type = "rock"; r = 26; value = 30; weight = 3.2; }
+        else if (roll < 0.48) { type = "bag"; r = 18; value = 200; weight = 1.3; }
+        else if (roll < 0.72) { type = "bigGold"; r = 30; value = 280; weight = 2.6; }
+        items.push({
+          type, r, value, weight,
+          x: 70 + Math.random() * 660,
+          y: 160 + Math.random() * 300
+        });
+      }
+      return items;
+    }
+
+    function updateGoldHud() {
+      setText("gmLevel", String(gmState.level));
+      setText("gmScore", String(gmState.score));
+      setText("gmTarget", String(gmState.target));
+      setText("gmTime", unlimitedTime ? "∞" : String(gmState.time));
+    }
+
+    function startGoldGame(resetAll = true) {
+      stopGoldLoop();
+      if (resetAll) {
+        gmState.level = 1;
+        gmState.score = 0;
+        gmState.target = 500;
+      } else {
+        gmState.level += 1;
+        gmState.target = gmState.score + 400 + gmState.level * 120;
+      }
+      gmState.time = 60;
+      gmState.angle = 0;
+      gmState.dir = 1;
+      gmState.length = 50;
+      gmState.status = "swing";
+      gmState.caught = null;
+      gmState.items = generateGoldItems(gmState.level);
+      updateGoldHud();
+
+      gmTimer = setInterval(() => {
+        if (activeGame !== "gold" || unlimitedTime) return;
+        gmState.time -= 1;
+        if (gmState.time <= 0) {
+          gmState.time = 0;
+          if (gmState.score >= gmState.target) {
+            sfx("win");
+            startGoldGame(false);
+          } else {
+            sfx("fail");
+            if (gmState.score > goldBest) {
+              goldBest = gmState.score;
+              saveStore("ah_gold_best", goldBest);
+            }
+            startGoldGame(true);
+          }
+        }
+        updateGoldHud();
+      }, 1000);
+
+      gmRaf = requestAnimationFrame(gmLoop);
+    }
+
+    function stopGoldLoop() {
+      if (gmTimer) { clearInterval(gmTimer); gmTimer = null; }
+      if (gmRaf) { cancelAnimationFrame(gmRaf); gmRaf = null; }
+    }
+
+    function launchHook() {
+      if (activeGame !== "gold" || gmState.status !== "swing") return;
+      sfx("click");
+      gmState.status = "extend";
+    }
+
+    function gmLoop() {
+      if (activeGame !== "gold") return;
+      const originX = 400, originY = 72;
+
+      if (gmState.status === "swing") {
+        gmState.angle += 0.025 * gmState.dir;
+        if (gmState.angle > 1.25 || gmState.angle < -1.25) gmState.dir *= -1;
+      } else if (gmState.status === "extend") {
+        gmState.length += 8.5;
+        const hx = originX + Math.sin(gmState.angle) * gmState.length;
+        const hy = originY + Math.cos(gmState.angle) * gmState.length;
+
+        if (hx < 10 || hx > 790 || hy > 490) {
+          gmState.status = "retract";
+        } else {
+          for (let i = 0; i < gmState.items.length; i++) {
+            const it = gmState.items[i];
+            if (Math.hypot(hx - it.x, hy - it.y) <= it.r + 8) {
+              gmState.caught = gmState.items.splice(i, 1)[0];
+              gmState.status = "retract";
+              sfx("click");
+              break;
+            }
+          }
+        }
+      } else if (gmState.status === "retract") {
+        const speed = gmState.caught ? 9 / gmState.caught.weight : 11;
+        gmState.length -= speed;
+        if (gmState.length <= 50) {
+          gmState.length = 50;
+          if (gmState.caught) {
+            gmState.score += gmState.caught.value;
+            if (gmState.score > goldBest) {
+              goldBest = gmState.score;
+              saveStore("ah_gold_best", goldBest);
+            }
+            sfx("score");
+            gmState.caught = null;
+            updateGoldHud();
+            if (!unlimitedTime && gmState.score >= gmState.target) {
+              sfx("win");
+              startGoldGame(false);
+              return;
+            }
+          }
+          gmState.status = "swing";
+        }
+      }
+
+      // Draw
+      gmCtx.fillStyle = "#1e293b";
+      gmCtx.fillRect(0, 0, 800, 90);
+      gmCtx.fillStyle = "#3f2e21";
+      gmCtx.fillRect(0, 90, 800, 410);
+
+      // Miner
+      gmCtx.fillStyle = "#f59e0b";
+      gmCtx.beginPath();
+      gmCtx.arc(originX, 50, 18, 0, Math.PI * 2);
+      gmCtx.fill();
+
+      // Items
+      for (const it of gmState.items) {
+        drawGoldItem(it.x, it.y, it);
+      }
+
+      // Rope & Claw
+      const hx = originX + Math.sin(gmState.angle) * gmState.length;
+      const hy = originY + Math.cos(gmState.angle) * gmState.length;
+      gmCtx.strokeStyle = "#cbd5e1";
+      gmCtx.lineWidth = 3;
+      gmCtx.beginPath();
+      gmCtx.moveTo(originX, originY);
+      gmCtx.lineTo(hx, hy);
+      gmCtx.stroke();
+
+      gmCtx.fillStyle = "#f8fafc";
+      gmCtx.beginPath();
+      gmCtx.arc(hx, hy, 7, 0, Math.PI * 2);
+      gmCtx.fill();
+
+      if (gmState.caught) {
+        drawGoldItem(hx, hy + gmState.caught.r * 0.6, gmState.caught);
+      }
+
+      gmRaf = requestAnimationFrame(gmLoop);
+    }
+
+    function drawGoldItem(x, y, it) {
+      if (it.type === "gold" || it.type === "bigGold") {
+        gmCtx.fillStyle = "#facc15";
+        gmCtx.beginPath();
+        gmCtx.arc(x, y, it.r, 0, Math.PI * 2);
+        gmCtx.fill();
+        gmCtx.strokeStyle = "#ca8a04";
+        gmCtx.lineWidth = 2;
+        gmCtx.stroke();
+      } else if (it.type === "rock") {
+        gmCtx.fillStyle = "#64748b";
+        gmCtx.beginPath();
+        gmCtx.arc(x, y, it.r, 0, Math.PI * 2);
+        gmCtx.fill();
+      } else if (it.type === "diamond") {
+        gmCtx.fillStyle = "#38bdf8";
+        gmCtx.beginPath();
+        gmCtx.moveTo(x, y - it.r);
+        gmCtx.lineTo(x + it.r, y);
+        gmCtx.lineTo(x, y + it.r);
+        gmCtx.lineTo(x - it.r, y);
+        gmCtx.closePath();
+        gmCtx.fill();
+      } else {
+        gmCtx.fillStyle = "#a855f7";
+        gmCtx.fillRect(x - it.r * 0.8, y - it.r * 0.8, it.r * 1.6, it.r * 1.6);
+      }
+    }
+
+    // ---------- TETRIS ----------
+    const tCanvas = document.getElementById("tetrisCanvas");
+    const tCtx = tCanvas.getContext("2d");
+    const nCanvas = document.getElementById("nextCanvas");
+    const nCtx = nCanvas.getContext("2d");
+    const COLS = 10, ROWS = 20, BLOCK = 24;
+    const COLORS = [null, "#38bdf8", "#facc15", "#a855f7", "#22c55e", "#ef4444", "#3b82f6", "#f97316"];
+    const SHAPES = [
+      [],
+      [[1,1,1,1]],
+      [[2,2],[2,2]],
+      [[0,3,0],[3,3,3]],
+      [[0,4,4],[4,4,0]],
+      [[5,5,0],[0,5,5]],
+      [[6,0,0],[6,6,6]],
+      [[0,0,7],[7,7,7]]
+    ];
+    let tBoard = [], tCur = null, tNext = null, tScore = 0, tLines = 0, tPaused = false, tOver = false;
+    let tInterval = null;
+
+    function createPiece() {
+      const id = 1 + Math.floor(Math.random() * 7);
+      const shape = SHAPES[id].map((r) => [...r]);
+      return { shape, x: Math.floor(COLS / 2) - Math.ceil(shape[0].length / 2), y: 0 };
+    }
+
+    function startTetrisGame() {
+      stopTetrisLoop();
+      tBoard = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+      tScore = 0;
+      tLines = 0;
+      tPaused = false;
+      tOver = false;
+      tCur = createPiece();
+      tNext = createPiece();
+      setText("tScore", "0");
+      setText("tBest", String(tetrisBest));
+      setText("tLines", "0");
+      updateTetrisStatus();
+      drawTetris();
+      drawNext();
+      tInterval = setInterval(() => {
+        if (activeGame === "tetris" && !tPaused && !tOver) moveTetris(0, 1);
+      }, 550);
+    }
+
+    function stopTetrisLoop() {
+      if (tInterval) { clearInterval(tInterval); tInterval = null; }
+    }
+
+    function updateTetrisStatus() {
+      setText("tStatus", tOver ? t("gameOver") : tPaused ? t("paused") : t("playing"));
+      setText("tPauseBtn", tPaused ? t("resume") : t("pause"));
+    }
+
+    function collide(piece, dx, dy, shape = piece.shape) {
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+          if (!shape[r][c]) continue;
+          const nx = piece.x + c + dx;
+          const ny = piece.y + r + dy;
+          if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+          if (ny >= 0 && tBoard[ny][nx]) return true;
+        }
+      }
+      return false;
+    }
+
+    function mergePiece() {
+      tCur.shape.forEach((row, r) => {
+        row.forEach((val, c) => {
+          if (val && tCur.y + r >= 0) tBoard[tCur.y + r][tCur.x + c] = val;
+        });
+      });
+      let cleared = 0;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (tBoard[r].every((v) => v !== 0)) {
+          tBoard.splice(r, 1);
+          tBoard.unshift(Array(COLS).fill(0));
+          cleared++;
+          r++;
+        }
+      }
+      if (cleared) {
+        tLines += cleared;
+        tScore += cleared * 100 * cleared;
+        sfx("score");
+        if (tScore > tetrisBest) {
+          tetrisBest = tScore;
+          saveStore("ah_tetris_best", tetrisBest);
+        }
+        setText("tScore", String(tScore));
+        setText("tBest", String(tetrisBest));
+        setText("tLines", String(tLines));
+      }
+      tCur = tNext;
+      tNext = createPiece();
+      if (collide(tCur, 0, 0)) {
+        tOver = true;
+        sfx("fail");
+        updateTetrisStatus();
+      }
+      drawNext();
+    }
+
+    function moveTetris(dx, dy) {
+      if (tOver || tPaused) return;
+      if (!collide(tCur, dx, dy)) {
+        tCur.x += dx;
+        tCur.y += dy;
+      } else if (dy === 1) {
+        mergePiece();
+      }
+      drawTetris();
+    }
+
+    function rotateTetris() {
+      if (tOver || tPaused) return;
+      const rot = tCur.shape[0].map((_, i) => tCur.shape.map((r) => r[i]).reverse());
+      if (!collide(tCur, 0, 0, rot)) {
+        tCur.shape = rot;
+        sfx("click");
+        drawTetris();
+      }
+    }
+
+    function hardDropTetris() {
+      if (tOver || tPaused) return;
+      while (!collide(tCur, 0, 1)) tCur.y++;
+      mergePiece();
+      sfx("click");
+      drawTetris();
+    }
+
+    function drawTetris() {
+      tCtx.fillStyle = "#0b1120";
+      tCtx.fillRect(0, 0, tCanvas.width, tCanvas.height);
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (tBoard[r][c]) {
+            tCtx.fillStyle = COLORS[tBoard[r][c]];
+            tCtx.fillRect(c * BLOCK + 1, r * BLOCK + 1, BLOCK - 2, BLOCK - 2);
+          }
+        }
+      }
+      if (tCur) {
+        tCur.shape.forEach((row, r) => {
+          row.forEach((val, c) => {
+            if (val) {
+              tCtx.fillStyle = COLORS[val];
+              tCtx.fillRect((tCur.x + c) * BLOCK + 1, (tCur.y + r) * BLOCK + 1, BLOCK - 2, BLOCK - 2);
+            }
+          });
+        });
+      }
+    }
+
+    function drawNext() {
+      nCtx.fillStyle = "#0b1120";
+      nCtx.fillRect(0, 0, nCanvas.width, nCanvas.height);
+      if (!tNext) return;
+      const s = 20;
+      const ox = (nCanvas.width - tNext.shape[0].length * s) / 2;
+      const oy = (nCanvas.height - tNext.shape.length * s) / 2;
+      tNext.shape.forEach((row, r) => {
+        row.forEach((val, c) => {
+          if (val) {
+            nCtx.fillStyle = COLORS[val];
+            nCtx.fillRect(ox + c * s + 1, oy + r * s + 1, s - 2, s - 2);
+          }
+        });
+      });
+    }
+
+    // ---------- BRAIN OUT (ENDLESS) ----------
+    const BRAIN_LEVELS = [
+      {
+        type: "choices",
+        q: { vi: "Vật nào sau đây lớn nhất?", en: "Which of the following is the largest?", zh: "以下哪一个最大？" },
+        hint: { vi: "Đừng chỉ nhìn kích thước chữ trên màn hình.", en: "Think about real life, not text size.", zh: "按现实大小来判断。" },
+        opts: {
+          vi: ["Con voi", "Ngôi nhà", "Quả đất", "Chiếc xe tải"],
+          en: ["Elephant", "House", "Earth", "Truck"],
+          zh: ["大象", "房子", "地球", "卡车"]
+        },
+        ans: 2
+      },
+      {
+        type: "drag_away",
+        q: { vi: "Kéo đám mây ra để tìm mặt trời!", en: "Drag the cloud away to find the sun!", zh: "移开云朵找出太阳！" },
+        hint: { vi: "Chạm giữ và kéo đám mây sang một bên.", en: "Press and drag the cloud aside.", zh: "按住并拖动云朵到一边。" },
+        cover: "☁️",
+        target: "☀️"
+      },
+      {
+        type: "find_hidden",
+        q: { vi: "Tìm quả táo màu xanh khác biệt!", en: "Find the green apple!", zh: "找出不一样的青苹果！" },
+        hint: { vi: "Quan sát kỹ từng ô một.", en: "Look carefully at every cell.", zh: "仔细观察每一个格子。" },
+        base: "🍎",
+        target: "🍏"
+      },
+      {
+        type: "choices",
+        q: { vi: "Trong cuộc đua, bạn vượt qua người đứng thứ 2. Bạn đang đứng thứ mấy?", en: "You overtake the person in 2nd place. What place are you in?", zh: "比赛中你超过了第2名，你现在是第几名？" },
+        hint: { vi: "Bạn thay thế vị trí của người bạn vừa vượt.", en: "You take the place of the runner you passed.", zh: "你取代了被超过者的位置。" },
+        opts: {
+          vi: ["Thứ nhất", "Thứ hai", "Thứ ba", "Thứ tư"],
+          en: ["1st place", "2nd place", "3rd place", "4th place"],
+          zh: ["第1名", "第2名", "第3名", "第4名"]
+        },
+        ans: 1
+      },
+      {
+        type: "drag_away",
+        q: { vi: "Kéo tảng đá ra để tìm kho báu!", en: "Move the rock to uncover the treasure!", zh: "移开石头寻找宝藏！" },
+        hint: { vi: "Kéo hòn đá ra rồi chạm vào kim cương.", en: "Drag the rock aside and tap the diamond.", zh: "拖走石头再点击钻石。" },
+        cover: "🪨",
+        target: "💎"
+      }
+    ];
+
+    let brainLevelIdx = 0;
+
+    function getBrainLevelData(idx) {
+      if (idx < BRAIN_LEVELS.length) return BRAIN_LEVELS[idx];
+      const pool = [
+        { base: "🐱", target: "🐶" },
+        { base: "🌕", target: "⭐" },
+        { base: "🍀", target: "🌸" },
+        { base: "🚗", target: "🚕" }
+      ];
+      const pick = pool[idx % pool.length];
+      return {
+        type: "find_hidden",
+        q: {
+          vi: `Màn ${idx + 1}: Tìm biểu tượng khác biệt!`,
+          en: `Level ${idx + 1}: Spot the odd one out!`,
+          zh: `第 ${idx + 1} 关：找出不同的图标！`
+        },
+        hint: {
+          vi: "Chỉ có duy nhất 1 ô khác với các ô còn lại.",
+          en: "Only one cell is different from the rest.",
+          zh: "只有一个图标与其他不同。"
+        },
+        base: pick.base,
+        target: pick.target
+      };
+    }
+
+    function renderBrainLevel() {
+      const data = getBrainLevelData(brainLevelIdx);
+      setText("bLevel", String(brainLevelIdx + 1));
+      setText("bSolved", String(brainSolved));
+      setText("bQuestion", data.q[currentLang] || data.q.vi);
+      setText("bFeedback", "");
+      const content = document.getElementById("bContent");
+      if (!content) return;
+      content.innerHTML = "";
+
+      if (data.type === "choices") {
+        const grid = document.createElement("div");
+        grid.className = "brain-choices";
+        (data.opts[currentLang] || data.opts.vi).forEach((label, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = label;
+          btn.onclick = () => {
+            if (idx === data.ans) winBrainLevel();
+            else {
+              sfx("fail");
+              setText("bFeedback", t("wrong"));
+            }
+          };
+          grid.appendChild(btn);
+        });
+        content.appendChild(grid);
+      } else if (data.type === "find_hidden") {
+        const grid = document.createElement("div");
+        grid.className = "emoji-grid";
+        const targetPos = Math.floor(Math.random() * 15);
+        for (let i = 0; i < 15; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "emoji-cell";
+          btn.textContent = i === targetPos ? data.target : data.base;
+          btn.onclick = () => {
+            if (i === targetPos) winBrainLevel();
+            else {
+              sfx("fail");
+              setText("bFeedback", t("wrong"));
+            }
+          };
+          grid.appendChild(btn);
+        }
+        content.appendChild(grid);
+      } else if (data.type === "drag_away") {
+        const arena = document.createElement("div");
+        arena.className = "brain-arena";
+        const target = document.createElement("div");
+        target.className = "hidden-target";
+        target.textContent = data.target;
+        target.onclick = () => winBrainLevel();
+        arena.appendChild(target);
+
+        const cover = document.createElement("div");
+        cover.className = "draggable-item";
+        cover.textContent = data.cover;
+        let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+        cover.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          sx = e.clientX;
+          sy = e.clientY;
+          cover.setPointerCapture(e.pointerId);
+        });
+        cover.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - sx + ox;
+          const dy = e.clientY - sy + oy;
+          cover.style.transform = `translate(${dx}px, ${dy}px)`;
+        });
+        cover.addEventListener("pointerup", (e) => {
+          if (!dragging) return;
+          dragging = false;
+          ox += e.clientX - sx;
+          oy += e.clientY - sy;
+        });
+        arena.appendChild(cover);
+        content.appendChild(arena);
+      }
+    }
+
+    function winBrainLevel() {
+      sfx("win");
+      brainSolved += 1;
+      saveStore("ah_brain_solved", brainSolved);
+      setText("bSolved", String(brainSolved));
+      setText("homeBrainSolved", String(brainSolved));
+      setText("bFeedback", t("correct"));
+      setTimeout(() => {
+        if (activeGame === "brain") {
+          brainLevelIdx += 1;
+          renderBrainLevel();
+        }
+      }, 900);
+    }
+
+    // ---------- INIT ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      bindClick("brandHome", goHome);
+      bindClick("btnBackHome", goHome);
+      bindClick("btnSoundToggle", toggleSound);
+      bindClick("btnOpenSettings", openSettingsModal);
+      bindClick("btnCloseSettings", closeSettingsModal);
+
+      const settingsModal = document.getElementById("settingsModal");
+      if (settingsModal) {
+        settingsModal.addEventListener("click", (e) => {
+          if (e.target === settingsModal) closeSettingsModal();
+        });
+      }
+
+      document.getElementById("toggleLite").addEventListener("change", (e) => toggleLiteMode(e.target.checked));
+      document.getElementById("toggleUnlimited").addEventListener("change", (e) => toggleUnlimitedTime(e.target.checked));
+      document.getElementById("toggleSoundModal").addEventListener("change", (e) => {
+        soundEnabled = e.target.checked;
+        saveStore("ah_sound", soundEnabled);
+        applySettings();
+        if (soundEnabled) sfx("click");
+      });
+      document.getElementById("langSelect").addEventListener("change", (e) => {
+        currentLang = e.target.value;
+        saveStore("ah_lang", currentLang);
+        sfx("click");
+        applyTranslations();
+      });
+
+      // Gold Miner events
+      gmCanvas.addEventListener("pointerdown", launchHook);
+      bindClick("gmRestartBtn", () => startGoldGame(true));
+      bindClick("gmNextBtn", () => startGoldGame(false));
+      bindClick("gmBtnFullscreen", () => toggleFullscreen("goldView"));
+
+      // Tetris events
+      bindClick("tPauseBtn", () => {
+        if (tOver) return;
+        tPaused = !tPaused;
+        sfx("click");
+        updateTetrisStatus();
+      });
+      bindClick("tRestartBtn", startTetrisGame);
+      bindClick("padLeft", () => moveTetris(-1, 0));
+      bindClick("padRight", () => moveTetris(1, 0));
+      bindClick("padDown", () => moveTetris(0, 1));
+      bindClick("padRotate", rotateTetris);
+      bindClick("padDrop", hardDropTetris);
+
+      // Brain Out events
+      bindClick("bHintBtn", () => {
+        sfx("click");
+        const data = getBrainLevelData(brainLevelIdx);
+        setText("bFeedback", data.hint[currentLang] || data.hint.vi);
+      });
+      bindClick("bNextBtn", () => {
+        sfx("click");
+        brainLevelIdx += 1;
+        renderBrainLevel();
+      });
+      bindClick("bResetLevelBtn", () => {
+        sfx("click");
+        renderBrainLevel();
+      });
+      bindClick("btnBrainFullscreen", () => toggleFullscreen("brainView"));
+
+      // Keyboard controls
+      document.addEventListener("keydown", (e) => {
+        if (activeGame === "gold" && (e.code === "Space" || e.code === "ArrowDown")) {
+          e.preventDefault();
+          launchHook();
+        } else if (activeGame === "tetris") {
+          if (e.code === "ArrowLeft") moveTetris(-1, 0);
+          else if (e.code === "ArrowRight") moveTetris(1, 0);
+          else if (e.code === "ArrowDown") moveTetris(0, 1);
+          else if (e.code === "ArrowUp") rotateTetris();
+          else if (e.code === "Space") { e.preventDefault(); hardDropTetris(); }
+        }
+      });
+
+      applySettings();
+      applyTranslations();
+    });
+  </script>
+</body>
+</html>
